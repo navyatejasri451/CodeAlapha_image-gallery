@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Image Gallery</title>
+  <style>
+    /* Base Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(-45deg, #f3ec78, #af4261, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: bgMove 15s ease infinite;
+      padding: 20px;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .filter-buttons {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .filter-buttons button {
+      padding: 10px 20px;
+      margin: 5px;
+      background: #fff;
+      border: none;
+      border-radius: 20px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .filter-buttons button:hover {
+      background: #ff6b81;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .image-box {
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .image-box img {
+      width: 100%;
+      height: auto;
+      transition: transform 0.5s, filter 0.3s;
+      display: block;
+    }
+
+    .image-box:hover img {
+      transform: scale(1.1) rotate(1deg);
+      filter: brightness(85%) saturate(120%);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      z-index: 999;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .lightbox img {
+      max-width: 90%;
+      max-height: 80vh;
+    }
+
+    .lightbox .close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 40px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      bottom: 40px;
+    }
+
+    .lightbox-nav button {
+      background: #fff;
+      border: none;
+      font-size: 24px;
+      margin: 0 20px;
+      padding: 10px 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .lightbox-nav button:hover {
+      background: #ff6b81;
+      color: white;
+    }
+
+    @media (max-width: 600px) {
+      .lightbox-nav button {
+        margin: 0 10px;
+        padding: 8px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Filters -->
+  <div class="filter-buttons">
+    <button data-filter="all">All</button>
+    <button data-filter="nature">Nature</button>
+    <button data-filter="city">City</button>
+    <button data-filter="animals">Animals</button>
+  </div>
+
+  <!-- Gallery Grid -->
+  <div class="gallery">
+    <div class="image-box" data-category="nature">
+      <img src="https://media.istockphoto.com/id/1403500817/photo/the-craggies-in-the-blue-ridge-mountains.jpg?s=612x612&w=0&k=20&c=N-pGA8OClRVDzRfj_9AqANnOaDS3devZWwrQNwZuDSk=" alt="Nature 1" />
+    </div>
+    <div class="image-box" data-category="city">
+      <img src=" https://media.istockphoto.com/id/612630478/photo/hong-kong-night-scene.jpg?s=612x612&w=0&k=20&c=LaqZW6aNVDZml82sogDY_JIsZflcKoZIXO8yeics5BA="alt=" City 1" />
+    </div>
+    <div class="image-box" data-category="animals">
+      <img src="https://thumbs.dreamstime.com/b/group-wildlife-animals-jungle-together-under-cloudy-evening-sky-group-wildlife-animals-jungle-together-under-360956010.jpg" alt="Animal 1" />
+    </div>
+    <div class="image-box" data-category="nature">
+      <img src="https://www.ey.com/adobe/dynamicmedia/deliver/dm-aid--28954ef6-3306-4ef3-841e-ce0046fda329/ey-scenic-summer-landscape-and-blooming-mountain-laurel.jpg?quality=85&preferwebp=true" alt="nature 2"/>
+      </div>
+    <div class="image-box" data-category="city">
+      <img src="https://afar.brightspotcdn.com/dims4/default/62a79f4/2147483647/strip/true/crop/3000x1500+0+231/resize/1440x720!/quality/90/?url=https%3A%2F%2Fk3-prod-afar-media.s3.us-west-2.amazonaws.com%2Fbrightspot%2Faf%2F54%2F5842f50e4cc592a4b645de602504%2F10citiesrefresh-singapore-2.jpg" alt="City 2" />
+    </div>
+    <div class="image-box" data-category="animals">
+      <img src="https://static.vecteezy.com/system/resources/thumbnails/043/548/407/small/deer-drinking-water-in-river-in-forest-serene-wildlife-landscape-photo.jpg" alt="Animal 2" />
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <span class="close" id="closeBtn">&times;</span>
+    <img src="" alt="" id="lightbox-img" />
+    <div class="lightbox-nav">
+      <button id="prevBtn">&#10094;</button>
+      <button id="nextBtn">&#10095;</button>
+    </div>
+  </div>
+
+  <script>
+    const images = document.querySelectorAll(".image-box img");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const closeBtn = document.getElementById("closeBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const filterButtons = document.querySelectorAll("[data-filter]");
+
+    let currentIndex = 0;
+    let visibleImages = [];
+
+    function updateVisibleImages() {
+      visibleImages = Array.from(document.querySelectorAll(".image-box"))
+        .filter(box => box.style.display !== "none")
+        .map(box => box.querySelector("img"));
+    }
+
+    // Show Lightbox
+    images.forEach((img, index) => {
+      img.addEventListener("click", () => {
+        updateVisibleImages();
+        currentIndex = visibleImages.indexOf(img);
+        showLightbox(img.src);
+      });
+    });
+
+    function showLightbox(src) {
+      lightbox.style.display = "flex";
+      lightboxImg.src = src;
+    }
+
+    // Close Lightbox
+    closeBtn.addEventListener("click", () => {
+      lightbox.style.display = "none";
+    });
+
+    // Navigation
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % visibleImages.length;
+      lightboxImg.src = visibleImages[currentIndex].src;
+    });
+
+    prevBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + visibleImages.length) % visibleImages.length;
+      lightboxImg.src = visibleImages[currentIndex].src;
+    });
+
+    // Filter Images
+    filterButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const filter = button.getAttribute("data-filter");
+        document.querySelectorAll(".image-box").forEach(box => {
+          const category = box.getAttribute("data-category");
+          if (filter === "all" || category === filter) {
+            box.style.display = "block";
+          } else {
+            box.style.display = "none";
+          }
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
+
+      
